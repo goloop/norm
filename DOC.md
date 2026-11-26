@@ -176,3 +176,7 @@ does not parse structured documents, transliterate (see `goloop/t13n`), slugify
 ## Release v1.0.2
 
 Normalize IP addresses with a single parse.
+
+## Usage notes
+
+Validation uses is/v2 v2.4.1. Existing normalization rules are unchanged.
