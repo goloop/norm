@@ -98,3 +98,50 @@ func TestIPv6ZoneNotCanonicalized(t *testing.T) {
 		t.Fatalf("zoned IPv6 was altered: %q", v)
 	}
 }
+
+// Any whitespace is grouping, not only the ASCII space: numbers pasted from a
+// page are often grouped with no-break spaces or tabs.
+func TestGroupingWhitespace(t *testing.T) {
+	cases := []struct {
+		fn   func(string) (string, bool)
+		in   string
+		want string
+	}{
+		{func(s string) (string, bool) { return BankCard(s) }, "4111\u00a01111\t1111\u202f1111", "4111111111111111"},
+		{E164, "+1\u00a0(415)\u00a0555-2671", "+14155552671"},
+		{Phone, "+1\t415\u2009555\u00a02671", "+14155552671"},
+		{IMSI, "310\u00a0150\t123456789", "310150123456789"},
+		{MAC, "00\u00a01a\t2b 3c 4d 5e", "00:1a:2b:3c:4d:5e"},
+	}
+	for _, c := range cases {
+		if got, ok := c.fn(c.in); got != c.want || !ok {
+			t.Errorf("%q -> %q, %v; want %q, true", c.in, got, ok, c.want)
+		}
+	}
+}
+
+// Only a leading scheme marks the authority. A "://" further in the value is
+// data, and everything before it must stay byte for byte.
+func TestURLWithoutLeadingScheme(t *testing.T) {
+	for _, in := range []string{
+		"Example.com/Path?u=http://X",
+		"mailto:Bob@Example.com?x=http://Y",
+		"//Host/Path?u=a://B",
+		"ht tp://Example.com/A",
+		"1http://Example.com",
+		"://Example.com",
+	} {
+		if got, ok := URL(in); got != in || ok {
+			t.Errorf("URL(%q) = %q, %v; want it unchanged and invalid", in, got, ok)
+		}
+	}
+	for in, want := range map[string]string{
+		"HTTP://User:Pass@EXAMPLE.com:80/Path?Q=A#F": "http://User:Pass@example.com:80/Path?Q=A#F",
+		"Git+SSH://Host.Example/Repo":                "git+ssh://host.example/Repo",
+		"https://Example.com/?next=HTTP://Other/A":   "https://example.com/?next=HTTP://Other/A",
+	} {
+		if got, _ := URL(in); got != want {
+			t.Errorf("URL(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

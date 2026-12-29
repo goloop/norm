@@ -13,7 +13,7 @@ import (
 func MAC(s string) (string, bool) {
 	s = scrub(s)
 
-	hex := strings.ToLower(stripAny(s, ":-. "))
+	hex := strings.ToLower(stripAny(Remove(s, Spaces), ":-."))
 	if (len(hex) == 12 || len(hex) == 16) && isHexString(hex) {
 		if v := group(hex, 2, ':'); is.MAC(v) {
 			return v, true

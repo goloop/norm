@@ -85,13 +85,13 @@ func SHA512(s string) (string, bool)
 - **MAC**: regroup to lowercase colon pairs. Accepts `:`, `-`, `.` and the
   separatorless form; handles EUI-48 (12 hex) and EUI-64 (16 hex).
 - **IBAN**: remove spaces, uppercase, validate strictly (including checksum).
-- **BankCard**: remove spaces and dashes, validate with Luhn and any given
+- **BankCard**: remove whitespace and dashes, validate with Luhn and any given
   `is.CardKind`. **Security:** the returned value is a full card number (PAN);
   do not log or store it unnecessarily, and a Luhn-valid number is not proof of
   a real or intended card.
-- **E164 / Phone**: remove spaces, parentheses, dashes and dots. Non-magical: a
+- **E164 / Phone**: remove whitespace (including tabs and no-break spaces), parentheses, dashes and dots. Non-magical: a
   national number without a leading `+` stays invalid.
-- **IMSI**: remove spaces and dashes (an IMSI is 15 digits).
+- **IMSI**: remove whitespace and dashes (an IMSI is 15 digits).
 - **Bin**: remove whitespace and lowercase (so an uppercase `0B` prefix becomes
   `0b`).
 - **Decimal**: remove whitespace (decimal digits are sometimes space-grouped).

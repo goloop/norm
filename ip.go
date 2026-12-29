@@ -34,13 +34,3 @@ func IPv6(s string) (string, bool) {
 	}
 	return s, false
 }
-
-// canonicalIP returns the canonical text of s when it parses as a zoneless IP
-// address, otherwise s unchanged. A zoned address is left as-is because the is
-// validators reject zones, so canonicalizing it would only be confusing.
-func canonicalIP(s string) string {
-	if a, err := netip.ParseAddr(s); err == nil && a.Zone() == "" {
-		return a.String()
-	}
-	return s
-}

@@ -33,9 +33,9 @@ is returned even when invalid, so a UI can suggest "did you mean X?".
 | `UUID` | trim, strip `{}` and `urn:uuid:`, lowercase |
 | `MAC` | regroup to lowercase colon pairs (accepts `:`, `-`, `.`, none) |
 | `IBAN` | remove spaces, uppercase, strict checksum |
-| `BankCard` | remove spaces and dashes, Luhn (and optional kinds) |
-| `E164`, `Phone` | remove spaces, parentheses, dashes, dots (no country code invented) |
-| `IMSI` | remove spaces and dashes |
+| `BankCard` | remove whitespace and dashes, Luhn (and optional kinds) |
+| `E164`, `Phone` | remove whitespace, parentheses, dashes, dots (no country code invented) |
+| `IMSI` | remove whitespace and dashes |
 | `IP`, `IPv4`, `IPv6` | canonical form (compressed, lowercase IPv6) |
 | `Domain`, `Hostname` | trim, lowercase |
 | `Base64`, `Base64URL` | remove whitespace (unwrap) |
@@ -99,6 +99,6 @@ filtering would change meaning or identity.
 
 MIT - see [LICENSE](LICENSE).
 
-## Release v1.0.2
+## Release v1.0.4
 
-Normalize IP addresses with a single parse.
+Treat tabs and no-break spaces as grouping in card, phone, IMSI and MAC values, and leave a URL without a leading scheme untouched.

@@ -21,10 +21,12 @@ func URL(s string) (string, bool) {
 
 // lowerSchemeHost lowercases the scheme and host of a "scheme://authority/..."
 // URL by rewriting only those spans of the original string, leaving everything
-// else verbatim. A string without "://" is returned unchanged.
+// else verbatim. A string that does not start with "scheme://" is returned
+// unchanged: a "://" that appears later, such as in a query value, is not a
+// scheme separator, and lowercasing up to it would rewrite the path.
 func lowerSchemeHost(s string) string {
 	i := strings.Index(s, "://")
-	if i < 0 {
+	if i < 0 || !isScheme(s[:i]) {
 		return s
 	}
 	scheme := strings.ToLower(s[:i])
@@ -44,4 +46,19 @@ func lowerSchemeHost(s string) string {
 	}
 
 	return scheme + "://" + userinfo + strings.ToLower(host) + tail
+}
+
+// isScheme reports whether s is a URL scheme: a letter followed by letters,
+// digits, "+", "-" or ".".
+func isScheme(s string) bool {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z':
+		case i > 0 && (c >= '0' && c <= '9' || c == '+' || c == '-' || c == '.'):
+		default:
+			return false
+		}
+	}
+	return s != ""
 }
